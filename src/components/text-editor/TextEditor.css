@@ -1,0 +1,201 @@
+/* Global Styles */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+:root {
+  --page-width: 210mm;  /* A4 width */
+  --page-height: 297mm; /* A4 height */
+  --margin: 1in;     /* 1 inch margin */
+  --primary-color: #2b579a;
+  --text-color: #333333;
+  --border-color: #e0e0e0;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', sans-serif;
+  background-color: #f3f3f3;
+  color: var(--text-color);
+}
+
+/* Main Component Styling */
+.text-editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Top Bar Styling */
+.sticky-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.5rem 1rem;
+}
+
+/* Editor Container Styling */
+.editor-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  background-color: #e6e6e6;
+  overflow-y: auto;
+}
+
+/* Quill Editor Container */
+.quill-container {
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Quill Editor Styling */
+.ql-container.ql-snow {
+  width: 100%;
+  min-height: 600px;
+  padding: var(--margin);
+}
+
+.ql-editor {
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-y: visible;
+}
+
+.ql-editor p {
+  margin-bottom: 1em;
+}
+
+.ql-editor h1, .ql-editor h2, .ql-editor h3 {
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+
+/* Toolbar Styling */
+.ql-toolbar.ql-snow {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #ffffff;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.ql-toolbar.ql-snow button {
+  border: none;
+  background: none;
+  padding: 0.25rem;
+  margin: 0.125rem;
+  border-radius: 3px;
+}
+
+.ql-toolbar.ql-snow button:hover {
+  background-color: #f0f0f0;
+}
+.ql-editor .ql-comment {
+  background-color: yellow;
+}
+
+.ql-toolbar.ql-snow .ql-active,
+.ql-toolbar.ql-snow button:active {
+  background-color: #e6e6e6;
+}
+
+/* Save Buttons Styling */
+.save-buttons {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.save-button {
+  border: none;
+  padding: 0.5rem 1rem;
+  color: #ffffff;
+  background-color: var(--primary-color);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.save-button:hover {
+  background-color: #1e3a5f;
+}
+
+/* Info Section Styling */
+.info-section {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  padding: 0.5rem 1rem;
+}
+
+.info-section .info-icon {
+  color: var(--primary-color);
+  margin-right: 0.5rem;
+}
+
+.info-section .info-text {
+  font-size: 0.875rem;
+}
+
+/* Print Styling */
+@media print {
+  body {
+    background: white;
+  }
+  
+  .ql-toolbar.ql-snow,
+  .save-buttons,
+  .info-section {
+    display: none;
+  }
+
+  .editor-container {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .ql-container.ql-snow {
+    width: 100%;
+    height: auto;
+    min-height: auto;
+    box-shadow: none;
+  }
+
+  .ql-editor {
+    height: auto;
+  }
+}
+
+/* Additional utility classes */
+.text-primary {
+  color: var(--primary-color);
+}
+
+.bg-primary {
+  background-color: var(--primary-color);
+}
+
+.border-primary {
+  border-color: var(--border-color);
+}

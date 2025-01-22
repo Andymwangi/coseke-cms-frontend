@@ -1,0 +1,58 @@
+body {
+    margin: 2px;
+    /* background-color: #525659; */
+    font-family: Segoe UI, Tahoma, sans-serif;
+  }
+  
+  .Example input,
+  .Example button {
+    font: inherit;
+  }
+  
+  .Example header {
+    background-color: #fff;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    color: #323639;
+  }
+  
+  .Example header h1 {
+    font-size: 1.5rem; /* Adjust as needed */
+    margin: 0;
+  }
+  
+  .Example__container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 10px 0;
+    padding: 10px;
+    max-width: 900px; /* Limit width to prevent overly stretched content */
+    margin: 0 auto; /* Center align */
+    margin-bottom: 28px;
+  }
+  
+  .Example__container__document {
+    width: 100%;
+    max-width: calc(100% - 2em);
+    margin: 1em 0;
+    height: 70vh; /* Adjust height as per your requirement */
+    overflow: auto; /* Enable scrolling if content exceeds height */
+  }
+  
+  .Example__container__document .react-pdf__Document {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .Example__container__document .react-pdf__Page {
+    margin: 1em 0;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  }
+  
+  .Example__container__document .react-pdf__message {
+    padding: 20px;
+    color: white;
+  }
+  
