@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import { motion } from "framer-motion";
-import { FaInfoCircle, FaPlus, FaThLarge, FaList } from "react-icons/fa";
+import { FaInfoCircle, FaPlus, FaThLarge, FaList, FaFilePdf, FaFileExcel, FaDownload } from "react-icons/fa";
 import { AuthContext } from "../context/AuthContext";
 import ContractCard from "../contract-card/ContractCard";
 import Pagination from "../pagination/Pagination";
@@ -36,6 +36,8 @@ const Contracts = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isExpiringModalOpen, setIsExpiringModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState("grid");
+  const [downloadingPDF, setDownloadingPDF] = useState(false);
+  const [downloadingExcel, setDownloadingExcel] = useState(false);
 
   const itemsPerPage = 9;
 
@@ -118,6 +120,76 @@ const Contracts = () => {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    setDownloadingPDF(true);
+    try {
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACKEND_URL}/api/reports/contracts/pdf`,
+        {
+          headers: {
+            "x-auth-token": authState.token,
+          },
+          responseType: "blob",
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `contracts-report-${new Date().toISOString().split("T")[0]}.pdf`
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast.success("PDF report downloaded successfully");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to download PDF report"
+      );
+    } finally {
+      setDownloadingPDF(false);
+    }
+  };
+
+  const handleDownloadExcel = async () => {
+    setDownloadingExcel(true);
+    try {
+      const response = await axios.get(
+        `${process.env.REACT_APP_BACKEND_URL}/api/reports/contracts/excel`,
+        {
+          headers: {
+            "x-auth-token": authState.token,
+          },
+          responseType: "blob",
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `contracts-report-${new Date().toISOString().split("T")[0]}.xlsx`
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast.success("Excel report downloaded successfully");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to download Excel report"
+      );
+    } finally {
+      setDownloadingExcel(false);
+    }
+  };
+
   const isAdmin = authState.user.role.includes("admin");
 
   if (loading) {
@@ -134,7 +206,7 @@ const Contracts = () => {
         <div className="bg-white rounded-lg shadow-md p-4 sm:p-6 mb-6">
           <div className="space-y-4">
             {/* Icon-only row for small devices */}
-            <div className="flex justify-between items-center sm:hidden">
+            <div className="flex justify-between items-center sm:hidden flex-wrap gap-2">
               <Link to="/create-contract">
                 <motion.button
                   whileHover={{ scale: 1.1 }}
@@ -152,6 +224,28 @@ const Contracts = () => {
               >
                 <FaInfoCircle />
               </motion.button>
+              {isAdmin && (
+                <>
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="p-2 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-full shadow-md"
+                    onClick={handleDownloadPDF}
+                    disabled={downloadingPDF}
+                  >
+                    {downloadingPDF ? <FaDownload className="animate-pulse" /> : <FaFilePdf />}
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="p-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-full shadow-md"
+                    onClick={handleDownloadExcel}
+                    disabled={downloadingExcel}
+                  >
+                    {downloadingExcel ? <FaDownload className="animate-pulse" /> : <FaFileExcel />}
+                  </motion.button>
+                </>
+              )}
               <motion.button
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -180,7 +274,7 @@ const Contracts = () => {
 
             {/* Original single-row layout for larger devices */}
             <div className="hidden sm:flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 md:space-x-4">
-              <div className="flex flex-row space-x-2 w-full sm:w-auto">
+              <div className="flex flex-row flex-wrap gap-2 w-full sm:w-auto">
                 <Link to="/create-contract" className="w-full sm:w-auto">
                   <motion.div
                     whileHover={{ scale: 1.05 }}
@@ -199,6 +293,46 @@ const Contracts = () => {
                 >
                   <FaInfoCircle className="mr-2" /> Expiring
                 </motion.button>
+
+                {isAdmin && (
+                  <>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="bg-gradient-to-r from-red-500 to-rose-600 text-white px-4 py-2 rounded-md flex items-center justify-center sm:justify-start shadow-md transition duration-300 w-full sm:w-auto"
+                      onClick={handleDownloadPDF}
+                      disabled={downloadingPDF}
+                    >
+                      {downloadingPDF ? (
+                        <>
+                          <FaDownload className="mr-2 animate-pulse" /> Downloading...
+                        </>
+                      ) : (
+                        <>
+                          <FaFilePdf className="mr-2" /> PDF
+                        </>
+                      )}
+                    </motion.button>
+
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-md flex items-center justify-center sm:justify-start shadow-md transition duration-300 w-full sm:w-auto"
+                      onClick={handleDownloadExcel}
+                      disabled={downloadingExcel}
+                    >
+                      {downloadingExcel ? (
+                        <>
+                          <FaDownload className="mr-2 animate-pulse" /> Downloading...
+                        </>
+                      ) : (
+                        <>
+                          <FaFileExcel className="mr-2" /> Excel
+                        </>
+                      )}
+                    </motion.button>
+                  </>
+                )}
               </div>
               <ContractSearch
                 onSearch={setSearchTerm}
