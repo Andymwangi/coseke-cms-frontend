@@ -14,12 +14,13 @@ const Login = () => {
     password: "",
     otp: "",
     showPassword: false,
-    step: 1,
+    step: parseInt(sessionStorage.getItem('loginStep')) || 1,
   });
   const { email, password, otp, showPassword, step } = formData;
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
-  const [userId, setUserId] = useState(null);
+  const [userId, setUserId] = useState(sessionStorage.getItem('loginUserId') || null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const onChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,27 +29,79 @@ const Login = () => {
     setFormData({ ...formData, showPassword: !showPassword });
   };
 
+  const handleResendOTP = async () => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      const res = await axios.post(`${REACT_APP_BACKEND_URL}/api/auth/login`, { email, password });
+      toast.success("OTP resent successfully! ✅");
+    } catch (err) {
+      console.error(err.response?.data || err);
+      toast.error(err.response?.data?.msg || "Failed to resend OTP 🚫");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBackToLogin = () => {
+    sessionStorage.removeItem('loginUserId');
+    sessionStorage.removeItem('loginStep');
+    setUserId(null);
+    setFormData({ email: "", password: "", otp: "", showPassword: false, step: 1 });
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    // Prevent double submission
+    if (isLoading) return;
+
     if (step === 1) {
+      setIsLoading(true);
       try {
         const res = await axios.post(`${REACT_APP_BACKEND_URL}/api/auth/login`, { email, password });
-        setUserId(res.data.userId);
+        const newUserId = res.data.userId;
+        setUserId(newUserId);
+
+        // Persist to sessionStorage
+        sessionStorage.setItem('loginUserId', newUserId);
+        sessionStorage.setItem('loginStep', '2');
+
         setFormData({ ...formData, step: 2 });
         toast.success(res.data.msg);
       } catch (err) {
-        console.error(err.response.data);
-        toast.error(err.response.data.msg || "Login failed 🚫🚫");
+        console.error(err.response?.data || err);
+        toast.error(err.response?.data?.msg || "Login failed 🚫🚫");
+      } finally {
+        setIsLoading(false);
       }
     } else if (step === 2) {
+      // Check if userId exists
+      if (!userId) {
+        toast.error("Session expired. Please login again.");
+        sessionStorage.removeItem('loginUserId');
+        sessionStorage.removeItem('loginStep');
+        setFormData({ ...formData, step: 1 });
+        return;
+      }
+
+      setIsLoading(true);
       try {
         const res = await axios.post(`${REACT_APP_BACKEND_URL}/api/auth/verify-otp`, { userId, otp });
+
+        // Clear session storage after successful login
+        sessionStorage.removeItem('loginUserId');
+        sessionStorage.removeItem('loginStep');
+
         login(res.data.token, res.data.user);
         toast.success(res.data.msg);
         navigate("/dashboard");
       } catch (err) {
-        console.error(err.response.data);
-        toast.error(err.response.data.msg || "OTP verification failed 🚫🚫");
+        console.error(err.response?.data || err);
+        toast.error(err.response?.data?.msg || "OTP verification failed 🚫🚫");
+      } finally {
+        setIsLoading(false);
       }
     }
   };
@@ -127,12 +180,15 @@ const Login = () => {
             </div>
           )}
           <motion.button
-            whileHover={{ scale: 1.05, boxShadow: "0 0 15px rgba(59, 130, 246, 0.5)" }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: isLoading ? 1 : 1.05, boxShadow: "0 0 15px rgba(59, 130, 246, 0.5)" }}
+            whileTap={{ scale: isLoading ? 1 : 0.95 }}
             type="submit"
-            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 px-4 rounded-lg font-semibold text-lg shadow-lg hover:from-blue-600 hover:to-indigo-700 transition duration-300"
+            disabled={isLoading}
+            className={`w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 px-4 rounded-lg font-semibold text-lg shadow-lg hover:from-blue-600 hover:to-indigo-700 transition duration-300 ${
+              isLoading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           >
-            {step === 1 ? "Login" : "Verify OTP"}
+            {isLoading ? "Processing..." : step === 1 ? "Login" : "Verify OTP"}
           </motion.button>
           {step === 1 && (
              <div className="text-center mt-6 space-y-2">
@@ -154,6 +210,27 @@ const Login = () => {
                </Link>
              </p>
            </div>
+          )}
+          {step === 2 && (
+            <div className="text-center mt-6 space-y-3">
+              <button
+                type="button"
+                onClick={handleResendOTP}
+                disabled={isLoading}
+                className="text-blue-400 font-semibold hover:underline hover:text-blue-300 transition duration-300"
+              >
+                Resend OTP
+              </button>
+              <p>
+                <button
+                  type="button"
+                  onClick={handleBackToLogin}
+                  className="text-gray-400 hover:text-gray-300 transition duration-300"
+                >
+                  ← Back to Login
+                </button>
+              </p>
+            </div>
           )}
         </form>
       </motion.div>
